@@ -705,5 +705,37 @@ addEventListener('resize', () => {
 <!-- your game logic, loaded after the flower API exists -->
 <script type="module" src="game.js"></script>
 
+<!-- Embed mode (?embed in the URL): used when Bloom is shown live inside a
+     frame on a portfolio page. No game UI: the flower just keeps opening,
+     bursting and closing again on its own, so people can see it in action. -->
+<script type="module">
+  if (new URLSearchParams(location.search).has('embed')) {
+    const hide = document.createElement('style');
+    hide.textContent = '#title, #side, #wordWrap { display: none !important; }';
+    document.head.append(hide);
+
+    const OPEN_SECONDS = 6;   // bud → fully open
+    const HOLD_SECONDS = 2.5; // enjoy the bloom
+    const REST_SECONDS = 1.5; // closed again, before the next round
+    let start = performance.now();
+    let celebrated = false;
+
+    function loop(now) {
+      const t = (now - start) / 1000;
+      if (t < OPEN_SECONDS) {
+        window.flower?.setProgress(t / OPEN_SECONDS);
+      } else if (t < OPEN_SECONDS + HOLD_SECONDS) {
+        if (!celebrated) { window.flower?.celebrate(); celebrated = true; }
+      } else if (t < OPEN_SECONDS + HOLD_SECONDS + REST_SECONDS) {
+        window.flower?.setProgress(0); // eases closed
+      } else {
+        start = now; celebrated = false;
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+</script>
+
 </body>
 </html>
